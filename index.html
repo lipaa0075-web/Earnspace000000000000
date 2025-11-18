@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>EarnSpaceX Bot</title>
+    
+    <!-- Ads Scripts -->
+    <script src='//libtl.com/sdk.js' data-zone='10148544' data-sdk='show_10148544'></script>
+    <script src="https://ad.gigapub.tech/script?id=4377"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- New Ad Script for Spin System -->
+    <script src="https://js.onclckvd.com/in-stream-ad-admanager/tma.js"></script>
+
+    <style>
+        /* Your existing CSS styles remain exactly the same */
+        :root {
+            --tg-theme-bg-color: #121212; 
+            --tg-theme-text-color: #e0e0e0; 
+            --tg-theme-button-color: #007bff;
+            --tg-theme-button-text-color: #ffffff; 
+            --tg-theme-hint-color: #8a8a8a; 
+            --success-color: #28a745;
+            --warning-color: #ffc107; 
+            --danger-color: #dc3545; 
+            --secondary-bg-color: #1e1e1e; 
+            --border-color: #333333;
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #28a745, #20c997);
+            --purple-gradient: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            --diamond-gradient: linear-gradient(135deg, #00ffff, #0080ff);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--tg-theme-bg-color);
+            color: var(--tg-theme-text-color);
+            overflow-x: hidden;
+        }
+
+        /* Loading Screen Styles */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a1a 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-gradient);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .logo-icon {
+            font-size: 40px;
+            color: white;
+        }
+
+        .app-name {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .app-tagline {
+            font-size: 16px;
+            color: var(--tg-theme-hint-color);
+            margin-bottom: 40px;
+        }
+
+        .loading-bar {
+            width: 200px;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .loading-progress {
+            width: 0%;
+            height: 100%;
+            background: var(--primary-gradient);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .loading-text {
+            font-size: 14px;
+            color: var(--tg-theme-hint-color);
+        }
+
+        /* Main App Styles */
+        #main-app {
+            display: none;
+            padding: 20px 15px 90px 15px;
+            min-height: 100vh;
+        }
+
+        .container { 
+            width: 100%; 
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .view { 
+            display: none; 
+            width: 100%; 
+            animation: fadeIn 0.5s ease-in-out; 
+        }
+
+        #home-view { 
+            display: block; 
+        }
+
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes spinWheel {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .header { 
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .header p {
+            color: var(--tg-theme-hint-color);
+            font-size: 16px;
+        }
+
+        .card {
+            background: var(--secondary-bg-color);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .card h2 {
+            margin: 0 0 15px 0;
+            font-size: 14px;
+            color: var(--tg-theme-hint-color);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .balance-amount {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff, #a29bfe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 20px rgba(162, 155, 254, 0.3);
+        }
+
+        .diamond-amount {
+            font-size: 36px;
+            font-weight: 800;
+            background: var(--diamond-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 20px rgba(0, 128, 255, 0.3);
+        }
+
+        .balance-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .balance-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        .balance-item h3 {
+            font-size: 14px;
+            color: var(--tg-theme-hint-color);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .balance-item .amount {
+            font-size: 24px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .ad-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            text-align: center;
+        }
+
+        .ad-info-item {
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .ad-info-item h3 {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0 0 5px 0;
+            color: #ffffff;
+        }
+
+        .ad-info-item p {
+            font-size: 12px;
+            color: var(--tg-theme-hint-color);
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .watch-buttons-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .watch-btn {
+            background: var(--purple-gradient);
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 6px 20px rgba(108, 92, 231, 0.3);
+        }
+
+        .watch-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(108, 92, 231, 0.4);
+        }
+
+        .watch-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .watch-btn:disabled {
+            background: #555;
+            color: #888;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-reward {
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 6px 12px;
+            border-radius: 10px;
+            margin-left: 10px;
+            font-weight: 600;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--success-gradient);
+            color: white;
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            background: #555;
+            color: #888;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* Spin Wheel Styles */
+        .spin-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .spin-wheel {
+            width: 280px;
+            height: 280px;
+            margin: 0 auto 30px;
+            position: relative;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                #ff6b6b 0deg 60deg,
+                #4ecdc4 60deg 120deg,
+                #45b7d1 120deg 180deg,
+                #96ceb4 180deg 240deg,
+                #feca57 240deg 300deg,
+                #ff9ff3 300deg 360deg
+            );
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 3s cubic-bezier(0.2, 0.8, 0.3, 1);
+        }
+
+        .spin-pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 40px;
+            background: #ff4757;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            z-index: 10;
+        }
+
+        .spin-item {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-origin: center;
+        }
+
+        .spin-text {
+            transform: rotate(90deg);
+            font-weight: 700;
+            font-size: 14px;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .spin-cost {
+            background: var(--warning-color);
+            color: #000;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        /* New Button Grid Styles */
+        .button-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .big-button {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 25px 15px;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+            text-decoration: none;
+        }
+
+        .big-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .big-button:active {
+            transform: translateY(-1px);
+        }
+
+        .button-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .button-text {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .status-message {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 480px;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            display: none;
+            animation: fadeIn 0.3s;
+            z-index: 1000;
+            box-sizing: border-box;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .success {
+            display: block;
+            background: rgba(40, 167, 69, 0.2);
+            border-left: 4px solid var(--success-color);
+            color: var(--success-color);
+        }
+
+        .error {
+            display: block;
+            background: rgba(220, 53, 69, 0.2);
+            border-left: 4px solid var(--danger-color);
+            color: var(--danger-color);
+        }
+
+        .info {
+            display: block;
+            background: rgba(0, 123, 255, 0.2);
+            border-left: 4px solid var(--tg-theme-button-color);
+            color: #008cff;
+        }
+
+        .footer-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--secondary-bg-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -8px 32px rgba(0,0,0,0.3);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            z-index: 999;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--tg-theme-hint-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-btn.active {
+            color: var(--tg-theme-button-color);
+            background: rgba(0, 123, 255, 0.1);
+        }
+
+        .nav-btn:hover:not(.active) {
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--tg-theme-hint-color);
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05);
+            color: var(--tg-theme-text-color);
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--tg-theme-button-color);
+            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.2);
+        }
+
+        #referralLink {
+            background: rgba(255,255,255,0.05);
+            padding: 16px;
+            border-radius: 12px;
+            word-wrap: break-word;
+            border: 1px dashed var(--tg-theme-hint-color);
+            margin-top: 15px;
+            cursor: pointer;
+            color: #e0e0e0;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+        }
+
+        #referralLink:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: var(--tg-theme-button-color);
+        }
+
+        /* Transaction Confirmation Styles */
+        .transaction-card {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .transaction-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .transaction-amount {
+            font-size: 48px;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 20px 0;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .transaction-id {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            margin: 20px 0;
+            border: 2px dashed rgba(255,255,255,0.3);
+            text-align: center;
+        }
+
+        .transaction-details {
+            text-align: left;
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .detail-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #ffd700;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .instructions {
+            background: rgba(255,193,7,0.1);
+            border: 1px solid var(--warning-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .instructions ol {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            color: var(--tg-theme-text-color);
+        }
+
+        .referral-list {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .referral-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .referral-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Big Congratulations Message Styles */
+        #bigCongratulations {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .congrats-content {
+            max-width: 90%;
+            padding: 30px;
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(108, 92, 231, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        .congrats-icon {
+            font-size: 100px;
+            margin-bottom: 20px;
+            animation: bounce 1s infinite alternate;
+        }
+
+        .congrats-title {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ffffff, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .congrats-message {
+            font-size: 24px;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .diamond-prize {
+            font-size: 60px;
+            font-weight: 800;
+            margin: 20px 0;
+            background: var(--diamond-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .close-congrats {
+            background: white;
+            color: #6c5ce7;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 10px 25px rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .close-congrats:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(255, 255, 255, 0.4);
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="logo-container">
+            <div class="logo">
+                <div class="logo-icon">🚀</div>
+            </div>
+            <div class="app-name">Earn Space X</div>
+            <div class="app-tagline">Watch Ads & Earn Money</div>
+        </div>
+        <div class="loading-bar">
+            <div class="loading-progress" id="loadingProgress"></div>
+        </div>
+        <div class="loading-text" id="loadingText">LOADING...</div>
+    </div>
+
+    <!-- Big Congratulations Message -->
+    <div id="bigCongratulations">
+        <div class="congrats-content">
+            <div class="congrats-icon">🎉</div>
+            <div class="congrats-title">CONGRATULATIONS!</div>
+            <div class="congrats-message">You've won amazing diamonds!</div>
+            <div class="diamond-prize" id="congratsDiamondAmount">0 💎</div>
+            <div class="congrats-message">Keep spinning for more rewards!</div>
+            <button class="close-congrats" id="closeCongrats">Continue</button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app">
+        <div class="container">
+            <!-- Home View -->
+            <div id="home-view" class="view">
+                <div class="header">
+                    <h1>EarnSpaceX</h1>
+                    <p>Watch Ads and Earn Money</p>
+                </div>
+                
+                <div class="card">
+                    <h2>Current Balance</h2>
+                    <div class="balance-grid">
+                        <div class="balance-item">
+                            <h3>Cash Balance</h3>
+                            <div class="balance-amount" id="balanceDisplay">৳ 0.00</div>
+                        </div>
+                        <div class="balance-item">
+                            <h3>Diamond Balance</h3>
+                            <div class="diamond-amount" id="diamondDisplay">0 💎</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2>Watch & Earn</h2>
+                    <div class="watch-buttons-grid">
+                        <button class="watch-btn" id="watchBtn1">
+                            Watch Ad 1 
+                            <span class="btn-reward">+0.10 ৳</span>
+                        </button>
+                        
+                        <button class="watch-btn" id="watchBtn2">
+                            Watch Ad 2 
+                            <span class="btn-reward">+0.10 ৳</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- New Button Grid Section -->
+                <div class="card">
+                    <h2>Important Links</h2>
+                    <div class="button-grid">
+                        <a href="https://t.me/+4iiG76CHJc5mZDZl" class="big-button" target="_blank">
+                            <div class="button-icon">💸</div>
+                            <div class="button-text">Payment</div>
+                        </a>
+                        <a href="https://t.me/earnspacex" class="big-button" target="_blank">
+                            <div class="button-icon">📱</div>
+                            <div class="button-text">Earn Space X</div>
+                        </a>
+                        <a href="https://t.me/earnspacex" class="big-button" target="_blank">
+                            <div class="button-icon">🆘</div>
+                            <div class="button-text">Support Spacex</div>
+                        </a>
+                        <a href="https://youtube.com/@chd_earn_store.07?si=2NK6kBKNqJs5MESa" class="big-button" target="_blank">
+                            <div class="button-icon">📺</div>
+                            <div class="button-text">YouTube</div>
+                        </a>
+                    </div>
+                </div>
+
+                <button class="btn" id="mainWithdrawBtn" disabled>
+                    Reach 500.00 ৳ to Withdraw
+                </button>
+            </div>
+
+            <!-- Withdraw View -->
+            <div id="withdraw-view" class="view">
+                <div class="header">
+                    <h1>Withdraw</h1>
+                    <p>Request your earnings</p>
+                </div>
+                <div class="card">
+                    <h2>Your Balance</h2>
+                    <div class="balance-amount" id="withdrawBalanceDisplay">৳ 0.00</div>
+                    <p style="color: var(--tg-theme-hint-color); margin-top: 15px; font-size: 14px;">
+                        Minimum withdrawal is 500.00 ৳.
+                    </p>
+                </div>
+                <div class="card">
+                    <h2>Payment Details</h2>
+                    <div class="input-group">
+                        <label for="paymentAddress">Your Bkash Number</label>
+                        <input type="text" id="paymentAddress" placeholder="e.g., 01XXXXXXXXX">
+                    </div>
+                    <div class="input-group">
+                        <label for="withdrawAmount">Withdrawal Amount (৳)</label>
+                        <input type="number" id="withdrawAmount" placeholder="e.g., 500.00" min="500" step="0.01">
+                    </div>
+                    <button class="btn" id="finalWithdrawBtn" disabled>
+                        Withdraw via Bkash
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Referral View -->
+            <div id="referral-view" class="view">
+                <div class="header">
+                    <h1>Referrals</h1>
+                    <p>Invite friends and earn more!</p>
+                </div>
+                <div class="card">
+                    <h2>Your Referral Stats</h2>
+                    <div class="ad-info-grid">
+                        <div class="ad-info-item">
+                            <h3 id="referralCountDisplay">0</h3>
+                            <p>Total Referrals</p>
+                        </div>
+                        <div class="ad-info-item">
+                            <h3 id="referralBonusDisplay">৳ 0.00</h3>
+                            <p>Referral Earnings</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2>Your Referral Link</h2>
+                    <p style="margin-bottom: 15px; color: var(--tg-theme-hint-color);">
+                        Share this link with your friends. You get <strong style="color: var(--success-color);">20.00 ৳</strong> for each verified friend who joins!
+                    </p>
+                    <p id="referralLink" title="Click to copy"></p>
+                </div>
+                <div class="card">
+                    <h2>Your Referrals</h2>
+                    <div class="referral-list" id="referralList">
+                        <!-- Referrals will be listed here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spin View -->
+            <div id="spin-view" class="view">
+                <div class="header">
+                    <h1>Spin & Win</h1>
+                    <p>Spin the wheel and win diamonds!</p>
+                </div>
+                
+                <div class="card">
+                    <h2>Your Balance</h2>
+                    <div class="balance-grid">
+                        <div class="balance-item">
+                            <h3>Cash Balance</h3>
+                            <div class="amount" id="spinBalanceDisplay">৳ 0.00</div>
+                        </div>
+                        <div class="balance-item">
+                            <h3>Diamond Balance</h3>
+                            <div class="amount" id="spinDiamondDisplay">0 💎</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Spin Wheel</h2>
+                    <div class="spin-container">
+                        <div class="spin-cost">
+                            Cost: 1.00 ৳ per spin
+                        </div>
+                        <div class="spin-wheel" id="spinWheel">
+                            <div class="spin-pointer"></div>
+                            <div class="spin-item" style="transform: rotate(0deg);">
+                                <div class="spin-text">1 💎</div>
+                            </div>
+                            <div class="spin-item" style="transform: rotate(60deg);">
+                                <div class="spin-text">1 💎</div>
+                            </div>
+                            <div class="spin-item" style="transform: rotate(120deg);">
+                                <div class="spin-text">1.00 ৳</div>
+                            </div>
+                            <div class="spin-item" style="transform: rotate(180deg);">
+                                <div class="spin-text">1 💎</div>
+                            </div>
+                            <div class="spin-item" style="transform: rotate(240deg);">
+                                <div class="spin-text">1 💎</div>
+                            </div>
+                            <div class="spin-item" style="transform: rotate(300deg);">
+                                <div class="spin-text">100 💎</div>
+                            </div>
+                        </div>
+                        <button class="btn" id="spinButton">
+                            Spin Now - 1.00 ৳
+                        </button>
+                    </div>
+                    <div style="text-align: center; margin-top: 15px; color: var(--tg-theme-hint-color);">
+                        Spins until next jackpot: <span id="spinsUntilJackpot">800-1000</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Prizes</h2>
+                    <div class="ad-info-grid">
+                        <div class="ad-info-item">
+                            <h3>1 💎</h3>
+                            <p>5x Chance</p>
+                        </div>
+                        <div class="ad-info-item">
+                            <h3>100 💎</h3>
+                            <p>Jackpot</p>
+                        </div>
+                        <div class="ad-info-item">
+                            <h3>1.00 ৳</h3>
+                            <p>Cash Back</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diamond Withdraw View -->
+            <div id="diamond-withdraw-view" class="view">
+                <div class="header">
+                    <h1>Diamond Withdraw</h1>
+                    <p>Withdraw your diamonds to Free Fire</p>
+                </div>
+                <div class="card">
+                    <h2>Your Diamond Balance</h2>
+                    <div class="diamond-amount" id="diamondWithdrawDisplay">0 💎</div>
+                    <p style="color: var(--tg-theme-hint-color); margin-top: 15px; font-size: 14px;">
+                        Minimum withdrawal is 240 Diamonds.
+                    </p>
+                </div>
+                <div class="card">
+                    <h2>Withdrawal Details</h2>
+                    <div class="input-group">
+                        <label for="freeFireUid">Your Free Fire UID</label>
+                        <input type="text" id="freeFireUid" placeholder="e.g., 1234567890">
+                    </div>
+                    <div class="input-group">
+                        <label for="diamondWithdrawAmount">Withdrawal Amount (Diamonds)</label>
+                        <input type="number" id="diamondWithdrawAmount" placeholder="e.g., 240" min="240" step="1">
+                    </div>
+                    <button class="btn" id="finalDiamondWithdrawBtn" disabled>
+                        Withdraw Diamonds
+                    </button>
+                </div>
+            </div>
+
+            <!-- Transaction Confirmation View -->
+            <div id="transaction-view" class="view">
+                <div class="header">
+                    <h1>Withdrawal Successful!</h1>
+                    <p>Your transaction has been processed</p>
+                </div>
+                
+                <div class="transaction-card">
+                    <div class="transaction-icon">🎉</div>
+                    <div class="transaction-amount" id="transactionAmountDisplay">৳ 0.00</div>
+                    <div style="color: rgba(255,255,255,0.8); margin-bottom: 20px;">Withdrawal Amount</div>
+                    
+                    <div class="transaction-details">
+                        <div class="detail-item">
+                            <span>Transaction ID:</span>
+                            <span id="transactionIdDisplay" style="font-weight: 600; color: #ffd700;">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>Bkash Number:</span>
+                            <span id="transactionBkashDisplay">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>Date & Time:</span>
+                            <span id="transactionTimeDisplay">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>Status:</span>
+                            <span style="color: var(--success-color); font-weight: 600;">COMPLETED</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="instructions">
+                    <h3 style="color: var(--warning-color); margin-bottom: 15px;">📋 Next Steps:</h3>
+                    <ol>
+                        <li><strong>Screenshot this page</strong> with Transaction ID</li>
+                        <li>Send the screenshot to <strong>@EarnSpaceX_Admin</strong> on Telegram</li>
+                        <li>Wait for payment confirmation</li>
+                        <li>You will receive payment within <strong>24 hours</strong></li>
+                    </ol>
+                    <p style="color: var(--warning-color); margin-top: 15px; font-size: 14px;">
+                        ⚠️ Without screenshot, payment cannot be processed!
+                    </p>
+                </div>
+
+                <button class="btn" id="backToHomeBtn" style="background: linear-gradient(145deg, #6c5ce7, #a29bfe);">
+                    Back to Home
+                </button>
+            </div>
+
+            <!-- Diamond Transaction Confirmation View -->
+            <div id="diamond-transaction-view" class="view">
+                <div class="header">
+                    <h1>Diamond Withdrawal Successful!</h1>
+                    <p>Your diamonds will be sent to your Free Fire account</p>
+                </div>
+                
+                <div class="transaction-card">
+                    <div class="transaction-icon">💎</div>
+                    <div class="transaction-amount" id="diamondTransactionAmountDisplay">0 💎</div>
+                    <div style="color: rgba(255,255,255,0.8); margin-bottom: 20px;">Diamond Withdrawal Amount</div>
+                    
+                    <div class="transaction-details">
+                        <div class="detail-item">
+                            <span>Transaction ID:</span>
+                            <span id="diamondTransactionIdDisplay" style="font-weight: 600; color: #ffd700;">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>Free Fire UID:</span>
+                            <span id="diamondTransactionUidDisplay">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>Date & Time:</span>
+                            <span id="diamondTransactionTimeDisplay">-</span>
+                        </div>
+                        <div class="detail-item">
+                            <span>Status:</span>
+                            <span style="color: var(--success-color); font-weight: 600;">PROCESSING</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="instructions">
+                    <h3 style="color: var(--warning-color); margin-bottom: 15px;">📋 Next Steps:</h3>
+                    <ol>
+                        <li><strong>Screenshot this page</strong> with Transaction ID</li>
+                        <li>Send the screenshot to <strong>@EarnSpaceX_Admin</strong> on Telegram</li>
+                        <li>Wait for diamond top-up confirmation</li>
+                        <li>You will receive diamonds within <strong>24 hours</strong></li>
+                    </ol>
+                    <p style="color: var(--warning-color); margin-top: 15px; font-size: 14px;">
+                        ⚠️ Without screenshot, diamonds cannot be processed!
+                    </p>
+                </div>
+
+                <button class="btn" id="backToHomeFromDiamondBtn" style="background: linear-gradient(145deg, #6c5ce7, #a29bfe);">
+                    Back to Home
+                </button>
+            </div>
+
+            <div class="status-message" id="statusMessage"></div>
+        </div>
+
+        <footer class="footer-nav">
+            <button class="nav-btn active" id="navHome">
+                <span style="font-size: 18px; margin-bottom: 4px;">🏠</span>
+                Home
+            </button>
+            <button class="nav-btn" id="navSpin">
+                <span style="font-size: 18px; margin-bottom: 4px;">🎯</span>
+                Spin
+            </button>
+            <button class="nav-btn" id="navWithdraw">
+                <span style="font-size: 18px; margin-bottom: 4px;">💳</span>
+                Withdraw
+            </button>
+            <button class="nav-btn" id="navRefer">
+                <span style="font-size: 18px; margin-bottom: 4px;">👥</span>
+                Referrals
+            </button>
+        </footer>
+    </div>
+
+    <script>
+        // Wait for everything to load
+        window.addEventListener('load', function() {
+            const loadingScreen = document.getElementById('loading-screen');
+            const mainApp = document.getElementById('main-app');
+            const loadingProgress = document.getElementById('loadingProgress');
+            const loadingText = document.getElementById('loadingText');
+            
+            // Main app elements
+            const balanceDisplay = document.getElementById('balanceDisplay');
+            const diamondDisplay = document.getElementById('diamondDisplay');
+            const mainWithdrawBtn = document.getElementById('mainWithdrawBtn');
+            const statusMessage = document.getElementById('statusMessage');
+            const withdrawBalanceDisplay = document.getElementById('withdrawBalanceDisplay');
+            const paymentAddressInput = document.getElementById('paymentAddress');
+            const withdrawAmountInput = document.getElementById('withdrawAmount');
+            const finalWithdrawBtn = document.getElementById('finalWithdrawBtn');
+            const referralLinkDisplay = document.getElementById('referralLink');
+            const referralCountDisplay = document.getElementById('referralCountDisplay');
+            const referralBonusDisplay = document.getElementById('referralBonusDisplay');
+            const watchBtn1 = document.getElementById('watchBtn1');
+            const watchBtn2 = document.getElementById('watchBtn2');
+            const transactionAmountDisplay = document.getElementById('transactionAmountDisplay');
+            const transactionIdDisplay = document.getElementById('transactionIdDisplay');
+            const transactionBkashDisplay = document.getElementById('transactionBkashDisplay');
+            const transactionTimeDisplay = document.getElementById('transactionTimeDisplay');
+            const backToHomeBtn = document.getElementById('backToHomeBtn');
+            const referralList = document.getElementById('referralList');
+
+            // New Spin elements
+            const spinBalanceDisplay = document.getElementById('spinBalanceDisplay');
+            const spinDiamondDisplay = document.getElementById('spinDiamondDisplay');
+            const spinWheel = document.getElementById('spinWheel');
+            const spinButton = document.getElementById('spinButton');
+            const spinsUntilJackpotDisplay = document.getElementById('spinsUntilJackpot');
+
+            // New Diamond Withdraw elements
+            const diamondWithdrawDisplay = document.getElementById('diamondWithdrawDisplay');
+            const freeFireUidInput = document.getElementById('freeFireUid');
+            const diamondWithdrawAmountInput = document.getElementById('diamondWithdrawAmount');
+            const finalDiamondWithdrawBtn = document.getElementById('finalDiamondWithdrawBtn');
+            const diamondTransactionAmountDisplay = document.getElementById('diamondTransactionAmountDisplay');
+            const diamondTransactionIdDisplay = document.getElementById('diamondTransactionIdDisplay');
+            const diamondTransactionUidDisplay = document.getElementById('diamondTransactionUidDisplay');
+            const diamondTransactionTimeDisplay = document.getElementById('diamondTransactionTimeDisplay');
+            const backToHomeFromDiamondBtn = document.getElementById('backToHomeFromDiamondBtn');
+
+            // Big Congratulations elements
+            const bigCongratulations = document.getElementById('bigCongratulations');
+            const congratsDiamondAmount = document.getElementById('congratsDiamondAmount');
+            const closeCongrats = document.getElementById('closeCongrats');
+
+            // ✅ Constants
+            const WITHDRAW_THRESHOLD = 500; // 500 টাকা
+            const DIAMOND_WITHDRAW_THRESHOLD = 240; // 240 ডায়মন্ড
+            const AD_REWARD_CENTS = 10; // 0.10 টাকা (১০ পয়সা)
+            const REFERRAL_BONUS_TAKA = 20; // 20 টাকা
+            const SPIN_COST_CENTS = 100; // 1.00 টাকা
+
+            // ✅ Spin prizes (angles correspond to wheel segments)
+            const SPIN_PRIZES = [
+                { angle: 30, type: 'diamond', value: 1 },      // 1 💎
+                { angle: 90, type: 'diamond', value: 1 },      // 1 💎  
+                { angle: 150, type: 'cash', value: 100 },      // 1.00 ৳
+                { angle: 210, type: 'diamond', value: 1 },     // 1 💎
+                { angle: 270, type: 'diamond', value: 1 },     // 1 💎
+                { angle: 330, type: 'diamond', value: 100 }    // 100 💎
+            ];
+
+            let state = {
+                balanceInCents: 0,
+                diamonds: 0,
+                referralCount: 0,
+                referralBonusInCents: 0,
+                referrals: [],
+                // ✅ নতুন সিস্টেম - প্রথম বাটন
+                button1: {
+                    totalClicks: 0,
+                    disabledUntil: 0,
+                    rewardDelay: 16, // 16 seconds - ১৬ সেকেন্ড পর রিওয়ার্ড
+                    disableTime: 30, // 30 seconds - ৩০ সেকেন্ড ডিজেবল
+                    cooldowns: {
+                        100: 5 * 60 * 1000, // 5 minutes - ১০০ ক্লিকে ৫ মিনিট
+                        500: 12 * 60 * 60 * 1000 // 12 hours - ৫০০ ক্লিকে ১২ ঘন্টা
+                    }
+                },
+                // ✅ নতুন সিস্টেম - দ্বিতীয় বাটন  
+                button2: {
+                    totalClicks: 0,
+                    disabledUntil: 0,
+                    rewardDelay: 16, // 16 seconds - ১৬ সেকেন্ড পর রিওয়ার্ড
+                    disableTime: 30, // 30 seconds - ৩০ সেকেন্ড ডিজেবল
+                    cooldowns: {
+                        100: 5 * 60 * 1000, // 5 minutes - ১০০ ক্লিকে ৫ মিনিট
+                        500: 12 * 60 * 60 * 1000 // 12 hours - ৫০০ ক্লিকে ১২ ঘন্টা
+                    }
+                },
+                // ✅ Enhanced Spin system
+                spin: {
+                    lastSpin: 0,
+                    spinCooldown: 0, // No cooldown
+                    spinCount: 0, // Total spins
+                    jackpotSpins: 0, // Spins since last jackpot
+                    nextJackpotAt: Math.floor(Math.random() * 201) + 800 // Random between 800-1000
+                }
+            };
+
+            // ✅ Ad system for spin
+            let spinAdManager = null;
+            const SPIN_SPOT_ID = 6098943; // Using the first spot ID
+
+            // ✅ Initialize spin ad system
+            function initializeSpinAdSystem() {
+                if (typeof window.initCdTma !== 'undefined') {
+                    window.initCdTma({ id: SPIN_SPOT_ID })
+                        .then(showAd => {
+                            spinAdManager = showAd;
+                            console.log('Spin ad system initialized successfully');
+                        })
+                        .catch(error => {
+                            console.error('Failed to initialize spin ad system:', error);
+                        });
+                } else {
+                    console.warn('Ad script not loaded for spin system');
+                }
+            }
+
+            // ✅ 1. ট্রানজেকশন আইডি জেনারেটর ফাংশন
+            function generateTransactionId() {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+                const specialChars = ['a', 's', '£', 'q'];
+                
+                // ১৮টা র্যান্ডম ক্যারেক্টার
+                let result = '';
+                for (let i = 0; i < 18; i++) {
+                    result += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                
+                // শেষে একটা স্পেশাল ক্যারেক্টার
+                result += specialChars[Math.floor(Math.random() * specialChars.length)];
+                
+                return result;
+            }
+
+            // ✅ 2. কনফেটি এনিমেশন ফাংশন
+            function createConfetti() {
+                const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+                for (let i = 0; i < 50; i++) {
+                    setTimeout(() => {
+                        const confetti = document.createElement('div');
+                        confetti.className = 'confetti';
+                        confetti.style.left = Math.random() * 100 + 'vw';
+                        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                        confetti.style.animation = `confetti ${Math.random() * 3 + 2}s linear forwards`;
+                        document.body.appendChild(confetti);
+                        
+                        setTimeout(() => {
+                            confetti.remove();
+                        }, 5000);
+                    }, i * 100);
+                }
+            }
+
+            // ✅ 3. রেফারেল সিস্টেম ফাংশন
+            function checkReferral() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const startParam = urlParams.get('start');
+                
+                if (startParam && startParam.startsWith('ref')) {
+                    const referrerId = startParam.substring(3);
+                    
+                    // Check if this user has already been referred
+                    if (!localStorage.getItem('referredBy')) {
+                        localStorage.setItem('referredBy', referrerId);
+                        showStatus('Referral link applied! Welcome!', 'success');
+                        
+                        // Send referral data to bot
+                        const user = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe ? 
+                            window.Telegram.WebApp.initDataUnsafe.user : null;
+                        if (user) {
+                            const referralData = {
+                                type: "referral_joined",
+                                referrerId: referrerId,
+                                referredUserId: user.id,
+                                referredUserName: user.first_name || "Unknown",
+                                timestamp: new Date().toLocaleString('bn-BD')
+                            };
+                            
+                            if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.sendData) {
+                                window.Telegram.WebApp.sendData(JSON.stringify(referralData));
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ✅ 4. রেফারেল বোনাস যোগ করার ফাংশন
+            function addReferralBonus(referredUserName) {
+                state.referralCount++;
+                state.referralBonusInCents += REFERRAL_BONUS_TAKA * 100;
+                state.balanceInCents += REFERRAL_BONUS_TAKA * 100;
+                
+                // Add to referral list
+                state.referrals.push({
+                    name: referredUserName,
+                    date: new Date().toLocaleDateString('bn-BD')
+                });
+                
+                saveState();
+                updateUI();
+                showStatus(`Referral bonus added! +${REFERRAL_BONUS_TAKA.toFixed(2)} ৳ for ${referredUserName}`, 'success');
+            }
+
+            function updateReferralList() {
+                referralList.innerHTML = '';
+                
+                if (state.referrals.length === 0) {
+                    referralList.innerHTML = '<p style="color: var(--tg-theme-hint-color); text-align: center; padding: 20px;">No referrals yet. Share your link to earn bonuses!</p>';
+                    return;
+                }
+                
+                state.referrals.forEach((referral, index) => {
+                    const referralItem = document.createElement('div');
+                    referralItem.className = 'referral-item';
+                    
+                    const nameSpan = document.createElement('span');
+                    nameSpan.textContent = referral.name || `Referral ${index + 1}`;
+                    
+                    const bonusSpan = document.createElement('span');
+                    bonusSpan.textContent = `+${(REFERRAL_BONUS_TAKA).toFixed(2)} ৳`;
+                    bonusSpan.style.color = 'var(--success-color)';
+                    
+                    referralItem.appendChild(nameSpan);
+                    referralItem.appendChild(bonusSpan);
+                    referralList.appendChild(referralItem);
+                });
+            }
+
+            // ✅ 5. Big Congratulations Function
+            function showBigCongratulations(diamondAmount) {
+                congratsDiamondAmount.textContent = `${diamondAmount} 💎`;
+                bigCongratulations.style.display = 'flex';
+                createConfetti();
+            }
+
+            // Loading Animation
+            function startLoadingAnimation() {
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += 2;
+                    loadingProgress.style.width = progress + '%';
+                    
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        loadingText.textContent = "Welcome!";
+                        
+                        // Hide loading screen and show main app
+                        setTimeout(() => {
+                            loadingScreen.style.opacity = '0';
+                            setTimeout(() => {
+                                loadingScreen.style.display = 'none';
+                                mainApp.style.display = 'block';
+                                initializeMainApp();
+                            }, 500);
+                        }, 500);
+                    }
+                }, 30);
+            }
+
+            // ✅ নতুন বাটন সিস্টেম ফাংশন
+            function isButtonDisabled(buttonState) {
+                return Date.now() < buttonState.disabledUntil;
+            }
+
+            // ✅ উন্নত বাটন ক্লিক হ্যান্ডলার - বিজ্ঞাপন সাথে সাথে দেখাবে, ১৬ সেকেন্ড পর ব্যালেন্স যোগ হবে
+            function handleButtonClick(buttonNumber) {
+                const buttonState = state[`button${buttonNumber}`];
+                const buttonElement = document.getElementById(`watchBtn${buttonNumber}`);
+                
+                // Check if button is currently disabled
+                if (isButtonDisabled(buttonState)) {
+                    const remainingTime = Math.ceil((buttonState.disabledUntil - Date.now()) / 1000);
+                    showStatus(`Button ${buttonNumber} is currently disabled. Please wait ${remainingTime} seconds.`, 'error');
+                    return;
+                }
+
+                // Show loading status
+                showStatus(`Loading ad for Button ${buttonNumber}, please wait...`, 'info');
+
+                // Disable button immediately for 30 seconds
+                const disableTime = buttonState.disableTime * 1000;
+                buttonState.disabledUntil = Date.now() + disableTime;
+                updateButtonState(buttonNumber);
+
+                // ✅ সাথে সাথে বিজ্ঞাপন দেখান
+                try {
+                    if (buttonNumber === 1) {
+                        if (typeof show_10148544 === 'function') {
+                            show_10148544();
+                        } else {
+                            console.log('Ad script not available for button 1');
+                        }
+                    } else {
+                        // ✅ দ্বিতীয় বাটনের জন্য উন্নত বিজ্ঞাপন সিস্টেম
+                        if (typeof window.showGiga === 'function') {
+                            // বিজ্ঞাপন স্ক্রিপ্ট থেকে আসল showGiga ফাংশন ব্যবহার করুন
+                            window.showGiga("main")
+                                .then(() => {
+                                    console.log('Ad completed successfully for button 2');
+                                })
+                                .catch(error => {
+                                    console.error('Ad failed for button 2:', error);
+                                });
+                        } else {
+                            // যদি বিজ্ঞাপন স্ক্রিপ্ট লোড না হয়, তাহলে সিমুলেট করুন
+                            console.log('Giga ad script not available, simulating ad');
+                            // সিমুলেটেড বিজ্ঞাপন দেখানোর জন্য এলার্ট বা অন্য কিছু ব্যবহার করতে পারেন
+                            setTimeout(() => {
+                                console.log('Simulated ad completed');
+                            }, 2000);
+                        }
+                    }
+                } catch (error) {
+                    console.log('Ad script not available');
+                }
+
+                // ✅ ১৬ সেকেন্ড পর ব্যালেন্স যোগ হবে
+                setTimeout(() => {
+                    // Add reward after 16 seconds
+                    state.balanceInCents += AD_REWARD_CENTS;
+                    buttonState.totalClicks++;
+                    
+                    // Check for cooldowns
+                    checkCooldowns(buttonNumber);
+                    
+                    showStatus(`Success! +${(AD_REWARD_CENTS / 100).toFixed(2)} ৳ has been added to your balance.`, 'success');
+                    saveState();
+                    updateUI();
+                }, buttonState.rewardDelay * 1000); // 16 seconds delay
+            }
+
+            // ✅ নতুন কুলডাউন চেক ফাংশন
+            function checkCooldowns(buttonNumber) {
+                const buttonState = state[`button${buttonNumber}`];
+                const totalClicks = buttonState.totalClicks;
+                
+                // Check for 100 clicks
+                if (totalClicks === 100) {
+                    const cooldownTime = buttonState.cooldowns[100];
+                    buttonState.disabledUntil = Date.now() + cooldownTime;
+                    showStatus(`Button ${buttonNumber} reached 100 clicks! Cooling down for 5 minutes.`, 'warning');
+                    updateButtonState(buttonNumber);
+                }
+                // Check for 500 clicks
+                else if (totalClicks === 500) {
+                    const cooldownTime = buttonState.cooldowns[500];
+                    buttonState.disabledUntil = Date.now() + cooldownTime;
+                    showStatus(`Button ${buttonNumber} reached 500 clicks! Cooling down for 12 hours.`, 'warning');
+                    updateButtonState(buttonNumber);
+                }
+            }
+
+            // ✅ বাটন স্টেট আপডেট ফাংশন
+            function updateButtonState(buttonNumber) {
+                const buttonState = state[`button${buttonNumber}`];
+                const buttonElement = document.getElementById(`watchBtn${buttonNumber}`);
+                
+                if (isButtonDisabled(buttonState)) {
+                    buttonElement.disabled = true;
+                    const remainingTime = Math.ceil((buttonState.disabledUntil - Date.now()) / 1000);
+                    buttonElement.textContent = `Please wait... (${remainingTime}s)`;
+                } else {
+                    buttonElement.disabled = false;
+                    buttonElement.innerHTML = `Watch Ad ${buttonNumber} <span class="btn-reward">+0.10 ৳</span>`;
+                }
+            }
+
+            // ✅ সব বাটন আপডেট ফাংশন
+            function updateAllButtonStates() {
+                updateButtonState(1);
+                updateButtonState(2);
+                
+                // Set up interval to update button states every second
+                clearInterval(window.buttonUpdateInterval);
+                window.buttonUpdateInterval = setInterval(() => {
+                    const now = Date.now();
+                    
+                    // Check button 1
+                    if (state.button1.disabledUntil > 0 && now >= state.button1.disabledUntil) {
+                        state.button1.disabledUntil = 0;
+                        updateButtonState(1);
+                    }
+                    
+                    // Check button 2
+                    if (state.button2.disabledUntil > 0 && now >= state.button2.disabledUntil) {
+                        state.button2.disabledUntil = 0;
+                        updateButtonState(2);
+                    }
+                }, 1000);
+            }
+
+            // ✅ Enhanced Spin System Functions with Ads
+            async function handleSpin() {
+                // Check if user has enough balance
+                if (state.balanceInCents < SPIN_COST_CENTS) {
+                    showStatus(`You need at least 1.00 ৳ to spin! Current balance: ${(state.balanceInCents / 100).toFixed(2)} ৳`, 'error');
+                    return;
+                }
+
+                // Disable spin button immediately
+                spinButton.disabled = true;
+                spinButton.textContent = 'Loading Ad...';
+
+                try {
+                    // Show loading status
+                    showStatus('Loading ad for spin, please wait...', 'info');
+
+                    // Show ad before spin
+                    await showSpinAd();
+
+                    // If ad completed successfully, proceed with spin
+                    processSpinAfterAd();
+
+                } catch (error) {
+                    console.error('Error showing ad for spin:', error);
+                    // If ad fails, still allow spin but show message
+                    showStatus('Ad not available, proceeding with spin...', 'warning');
+                    processSpinAfterAd();
+                }
+            }
+
+            // ✅ Show ad for spin
+            function showSpinAd() {
+                return new Promise((resolve, reject) => {
+                    if (spinAdManager) {
+                        spinAdManager()
+                            .then(() => {
+                                console.log('Spin ad completed successfully');
+                                resolve();
+                            })
+                            .catch(error => {
+                                console.error('Spin ad failed:', error);
+                                reject(error);
+                            });
+                    } else {
+                        // If ad system not initialized, simulate ad with timeout
+                        console.log('Spin ad system not ready, simulating ad');
+                        setTimeout(() => {
+                            console.log('Simulated spin ad completed');
+                            resolve();
+                        }, 3000);
+                    }
+                });
+            }
+
+            // ✅ Process spin after ad is shown
+            function processSpinAfterAd() {
+                // Deduct spin cost
+                state.balanceInCents -= SPIN_COST_CENTS;
+                state.spin.spinCount++;
+                state.spin.jackpotSpins++;
+
+                // Check if it's time for jackpot
+                let prize;
+                if (state.spin.jackpotSpins >= state.spin.nextJackpotAt) {
+                    // Jackpot time!
+                    prize = { type: 'diamond', value: 100 };
+                    state.spin.jackpotSpins = 0;
+                    state.spin.nextJackpotAt = Math.floor(Math.random() * 201) + 800;
+                } else {
+                    // Regular spin with weighted probabilities
+                    const random = Math.random();
+                    let prizeIndex;
+                    
+                    if (random < 0.05) {
+                        prizeIndex = 5;
+                    } else if (random < 0.15) {
+                        prizeIndex = 2;
+                    } else {
+                        prizeIndex = Math.floor(Math.random() * 4);
+                        if (prizeIndex >= 2) prizeIndex++;
+                    }
+                    
+                    prize = SPIN_PRIZES[prizeIndex];
+                }
+
+                const spinDegrees = 360 * 5 + prize.angle;
+
+                // Animate the spin
+                spinWheel.style.transform = `rotate(${spinDegrees}deg)`;
+
+                // Show prize after animation
+                setTimeout(() => {
+                    let prizeMessage = '';
+                    
+                    if (prize.type === 'diamond') {
+                        state.diamonds += prize.value;
+                        prizeMessage = `Congratulations! You won ${prize.value} Diamond${prize.value > 1 ? 's' : ''}! 💎`;
+                        
+                        if (prize.value > 1) {
+                            setTimeout(() => {
+                                showBigCongratulations(prize.value);
+                            }, 500);
+                        }
+                    } else if (prize.type === 'cash') {
+                        state.balanceInCents += prize.value;
+                        prizeMessage = `Congratulations! You won ${(prize.value / 100).toFixed(2)} ৳ cash back! 💰`;
+                    }
+
+                    showStatus(prizeMessage, 'success');
+                    saveState();
+                    updateUI();
+                    
+                    // Reset spin button
+                    spinButton.disabled = false;
+                    spinButton.textContent = 'Spin Now - 1.00 ৳';
+                    
+                    // Reset wheel position for next spin
+                    setTimeout(() => {
+                        spinWheel.style.transition = 'none';
+                        spinWheel.style.transform = 'rotate(0deg)';
+                        setTimeout(() => {
+                            spinWheel.style.transition = 'transform 3s cubic-bezier(0.2, 0.8, 0.3, 1)';
+                        }, 50);
+                    }, 1000);
+
+                }, 3000);
+            }
+
+            // ✅ Diamond Withdrawal Function
+            function handleDiamondWithdrawal() {
+                const diamondBalance = state.diamonds;
+                const freeFireUid = freeFireUidInput.value.trim();
+                const withdrawAmount = parseInt(diamondWithdrawAmountInput.value);
+
+                if (withdrawAmount < DIAMOND_WITHDRAW_THRESHOLD) {
+                    showStatus(`Minimum diamond withdrawal is ${DIAMOND_WITHDRAW_THRESHOLD} Diamonds.`, 'error');
+                    return;
+                }
+                
+                if (withdrawAmount > diamondBalance) {
+                    showStatus(`Insufficient diamonds. You have only ${diamondBalance} Diamonds.`, 'error');
+                    return;
+                }
+                
+                if (!freeFireUid.match(/^\d{8,12}$/)) {
+                    showStatus('Please enter a valid Free Fire UID (8-12 digits).', 'error');
+                    return;
+                }
+                
+                // Generate transaction ID
+                const transactionId = generateTransactionId();
+                const transactionTime = new Date().toLocaleString('bn-BD');
+                
+                // Update diamond transaction view
+                diamondTransactionAmountDisplay.textContent = `${withdrawAmount} 💎`;
+                diamondTransactionIdDisplay.textContent = transactionId;
+                diamondTransactionUidDisplay.textContent = freeFireUid;
+                diamondTransactionTimeDisplay.textContent = transactionTime;
+                
+                // Deduct diamonds
+                state.diamonds -= withdrawAmount;
+                saveState();
+                updateUI();
+                
+                // Create confetti
+                createConfetti();
+                
+                // Show diamond transaction confirmation view
+                showView('diamond-transaction-view');
+                
+                // Send notification to bot
+                const user = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe ? 
+                    window.Telegram.WebApp.initDataUnsafe.user : null;
+                if (user) {
+                    const withdrawalData = {
+                        type: "diamond_withdrawal_request",
+                        userId: user.id,
+                        userFirstName: user.first_name || "Unknown",
+                        userUsername: user.username || "N/A",
+                        diamonds: withdrawAmount,
+                        freeFireUid: freeFireUid,
+                        transactionId: transactionId,
+                        timestamp: transactionTime
+                    };
+                    
+                    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.sendData) {
+                        window.Telegram.WebApp.sendData(JSON.stringify(withdrawalData));
+                    }
+                }
+            }
+
+            // Main App Functions
+            function loadState() {
+                try {
+                    const savedState = JSON.parse(localStorage.getItem('earningAppTakaState'));
+                    if (savedState) {
+                        // Merge saved state with current state
+                        state.balanceInCents = savedState.balanceInCents || 0;
+                        state.diamonds = savedState.diamonds || 0;
+                        state.referralCount = savedState.referralCount || 0;
+                        state.referralBonusInCents = savedState.referralBonusInCents || 0;
+                        state.referrals = savedState.referrals || [];
+                        
+                        if (savedState.button1) {
+                            state.button1.totalClicks = savedState.button1.totalClicks || 0;
+                            state.button1.disabledUntil = savedState.button1.disabledUntil || 0;
+                        }
+                        
+                        if (savedState.button2) {
+                            state.button2.totalClicks = savedState.button2.totalClicks || 0;
+                            state.button2.disabledUntil = savedState.button2.disabledUntil || 0;
+                        }
+                        
+                        // Load spin state
+                        if (savedState.spin) {
+                            state.spin = { ...state.spin, ...savedState.spin };
+                        }
+                    }
+                } catch (e) { 
+                    console.error("Could not load state", e); 
+                }
+            }
+            
+            function saveState() {
+                try {
+                    localStorage.setItem('earningAppTakaState', JSON.stringify(state));
+                } catch (e) { 
+                    console.error("Could not save state", e); 
+                }
+            }
+            
+            function updateUI() {
+                const balanceInTaka = (state.balanceInCents / 100).toFixed(2);
+                const referralBonusInTaka = (state.referralBonusInCents / 100).toFixed(2);
+                
+                // Update all balance displays
+                balanceDisplay.textContent = withdrawBalanceDisplay.textContent = spinBalanceDisplay.textContent = `৳ ${balanceInTaka}`;
+                diamondDisplay.textContent = spinDiamondDisplay.textContent = diamondWithdrawDisplay.textContent = `${state.diamonds} 💎`;
+                referralCountDisplay.textContent = state.referralCount;
+                referralBonusDisplay.textContent = `৳ ${referralBonusInTaka}`;
+                
+                // Update spins until jackpot
+                const spinsUntilJackpot = state.spin.nextJackpotAt - state.spin.jackpotSpins;
+                spinsUntilJackpotDisplay.textContent = `${spinsUntilJackpot} spins`;
+                
+                // Update withdrawal buttons
+                const isWithdrawalPossible = parseFloat(balanceInTaka) >= WITHDRAW_THRESHOLD;
+                const isDiamondWithdrawalPossible = state.diamonds >= DIAMOND_WITHDRAW_THRESHOLD;
+                
+                mainWithdrawBtn.disabled = finalWithdrawBtn.disabled = !isWithdrawalPossible;
+                finalDiamondWithdrawBtn.disabled = !isDiamondWithdrawalPossible;
+                
+                mainWithdrawBtn.textContent = isWithdrawalPossible ? 
+                    'Go to Withdraw' : 
+                    `Reach ${WITHDRAW_THRESHOLD.toFixed(2)} ৳ to Withdraw`;
+                
+                finalWithdrawBtn.textContent = isWithdrawalPossible ? 
+                    `Withdraw via Bkash` : 
+                    `Minimum ${WITHDRAW_THRESHOLD.toFixed(2)} ৳ required`;
+                
+                finalDiamondWithdrawBtn.textContent = isDiamondWithdrawalPossible ?
+                    `Withdraw Diamonds` :
+                    `Minimum ${DIAMOND_WITHDRAW_THRESHOLD} Diamonds required`;
+
+                // Update withdraw amount inputs
+                if (isWithdrawalPossible) {
+                    withdrawAmountInput.value = balanceInTaka;
+                    withdrawAmountInput.max = balanceInTaka;
+                }
+                
+                if (isDiamondWithdrawalPossible) {
+                    diamondWithdrawAmountInput.value = state.diamonds;
+                    diamondWithdrawAmountInput.max = state.diamonds;
+                }
+                
+                // Update spin button
+                spinButton.disabled = state.balanceInCents < SPIN_COST_CENTS;
+                
+                // Update referral list
+                updateReferralList();
+                
+                // Update button states
+                updateAllButtonStates();
+            }
+            
+            function showView(viewId) {
+                document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
+                document.getElementById(viewId).style.display = 'block';
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                
+                const activeNavId = { 
+                    'home-view': 'navHome', 
+                    'spin-view': 'navSpin',
+                    'withdraw-view': 'navWithdraw', 
+                    'referral-view': 'navRefer',
+                    'diamond-withdraw-view': 'navWithdraw',
+                    'transaction-view': 'navHome',
+                    'diamond-transaction-view': 'navHome'
+                }[viewId];
+                
+                if(activeNavId) document.getElementById(activeNavId).classList.add('active');
+            }
+
+            let statusTimeout;
+            function showStatus(message, type, duration = 4000) {
+                clearTimeout(statusTimeout);
+                statusMessage.textContent = message;
+                statusMessage.className = `status-message ${type}`;
+                statusMessage.style.display = 'block';
+                
+                statusTimeout = setTimeout(() => { 
+                    statusMessage.style.display = 'none'; 
+                }, duration);
+            }
+
+            // ✅ উন্নত উইথড্রাও ফাংশন - শুধু উইথড্র করা পরিমাণ ব্যালেন্স থেকে কাটা হবে
+            function handleWithdrawal() {
+                const balanceInTaka = (state.balanceInCents / 100).toFixed(2);
+                const bkashNumber = paymentAddressInput.value.trim();
+                const withdrawAmount = parseFloat(withdrawAmountInput.value);
+
+                if (withdrawAmount < WITHDRAW_THRESHOLD) {
+                    showStatus(`Minimum withdrawal amount is ${WITHDRAW_THRESHOLD.toFixed(2)} ৳.`, 'error');
+                    return;
+                }
+                
+                if (withdrawAmount > parseFloat(balanceInTaka)) {
+                    showStatus(`Insufficient balance. You have only ${balanceInTaka} ৳.`, 'error');
+                    return;
+                }
+                
+                if (!bkashNumber.match(/^01[3-9]\d{8}$/)) {
+                    showStatus('Please enter a valid Bkash number (01XXXXXXXXX).', 'error');
+                    return;
+                }
+                
+                // ট্রানজেকশন আইডি জেনারেট করুন
+                const transactionId = generateTransactionId();
+                const transactionTime = new Date().toLocaleString('bn-BD');
+                
+                // ট্রানজেকশন ভিউ আপডেট করুন
+                transactionAmountDisplay.textContent = `৳ ${withdrawAmount.toFixed(2)}`;
+                transactionIdDisplay.textContent = transactionId;
+                transactionBkashDisplay.textContent = bkashNumber;
+                transactionTimeDisplay.textContent = transactionTime;
+                
+                // ✅ সংশোধন: শুধু উইথড্র করা পরিমাণ ব্যালেন্স থেকে কাটা হবে
+                const withdrawAmountInCents = Math.round(withdrawAmount * 100);
+                state.balanceInCents -= withdrawAmountInCents;
+                saveState();
+                updateUI();
+                
+                // কনফেটি এনিমেশন চালু করুন
+                createConfetti();
+                
+                // ট্রানজেকশন কনফার্মেশন ভিউ দেখান
+                showView('transaction-view');
+                
+                // বটে নোটিফিকেশন পাঠান
+                const user = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe ? 
+                    window.Telegram.WebApp.initDataUnsafe.user : null;
+                if (user) {
+                    const withdrawalData = {
+                        type: "withdrawal_request",
+                        userId: user.id,
+                        userFirstName: user.first_name || "Unknown",
+                        userUsername: user.username || "N/A",
+                        amount: withdrawAmount.toFixed(2),
+                        bkashNumber: bkashNumber,
+                        transactionId: transactionId,
+                        timestamp: transactionTime
+                    };
+                    
+                    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.sendData) {
+                        window.Telegram.WebApp.sendData(JSON.stringify(withdrawalData));
+                    }
+                }
+            }
+            
+            function generateReferralLink() {
+                const user = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe ? 
+                    window.Telegram.WebApp.initDataUnsafe.user : null;
+                if (user && user.id) {
+                    referralLinkDisplay.textContent = `https://t.me/earnspacex_bot?start=ref${user.id}`;
+                } else {
+                    referralLinkDisplay.textContent = 'https://t.me/earnspacex_bot';
+                }
+            }
+
+            function initializeMainApp() {
+                // Initialize Telegram Web App if available
+                if (window.Telegram && window.Telegram.WebApp) {
+                    window.Telegram.WebApp.ready();
+                    window.Telegram.WebApp.expand();
+                }
+                
+                // Initialize spin ad system
+                initializeSpinAdSystem();
+                
+                loadState();
+                updateUI();
+                generateReferralLink();
+                checkReferral();
+
+                // Listen for messages from bot (রেফারেল বোনাসের জন্য)
+                if (window.Telegram && window.Telegram.WebApp) {
+                    window.Telegram.WebApp.onEvent('webAppDataReceived', (event) => {
+                        try {
+                            const data = JSON.parse(event.data);
+                            if (data.type === 'referral_bonus') {
+                                addReferralBonus(data.referredUserName);
+                            }
+                        } catch (e) {
+                            console.error('Error processing web app data:', e);
+                        }
+                    });
+                }
+
+                // Event Listeners
+                watchBtn1.addEventListener('click', () => handleButtonClick(1));
+                watchBtn2.addEventListener('click', () => handleButtonClick(2));
+                finalWithdrawBtn.addEventListener('click', handleWithdrawal);
+                spinButton.addEventListener('click', handleSpin);
+                finalDiamondWithdrawBtn.addEventListener('click', handleDiamondWithdrawal);
+                
+                // Close congratulations message
+                closeCongrats.addEventListener('click', () => {
+                    bigCongratulations.style.display = 'none';
+                });
+                
+                // Navigation
+                document.getElementById('navHome').addEventListener('click', () => showView('home-view'));
+                document.getElementById('navSpin').addEventListener('click', () => showView('spin-view'));
+                document.getElementById('navWithdraw').addEventListener('click', () => {
+                    // Show cash withdraw by default, user can switch to diamond withdraw
+                    showView('withdraw-view');
+                });
+                document.getElementById('navRefer').addEventListener('click', () => showView('referral-view'));
+                
+                mainWithdrawBtn.addEventListener('click', () => showView('withdraw-view'));
+                backToHomeBtn.addEventListener('click', () => showView('home-view'));
+                backToHomeFromDiamondBtn.addEventListener('click', () => showView('home-view'));
+
+                // Add diamond withdraw button to cash withdraw page
+                const diamondWithdrawBtn = document.createElement('button');
+                diamondWithdrawBtn.className = 'btn';
+                diamondWithdrawBtn.style.background = 'linear-gradient(145deg, #00ffff, #0080ff)';
+                diamondWithdrawBtn.style.marginTop = '15px';
+                diamondWithdrawBtn.textContent = 'Withdraw Diamonds Instead';
+                diamondWithdrawBtn.addEventListener('click', () => showView('diamond-withdraw-view'));
+                document.querySelector('#withdraw-view .card:last-child').appendChild(diamondWithdrawBtn);
+
+                // Add cash withdraw button to diamond withdraw page  
+                const cashWithdrawBtn = document.createElement('button');
+                cashWithdrawBtn.className = 'btn';
+                cashWithdrawBtn.style.background = 'linear-gradient(145deg, #28a745, #20c997)';
+                cashWithdrawBtn.style.marginTop = '15px';
+                cashWithdrawBtn.textContent = 'Withdraw Cash Instead';
+                cashWithdrawBtn.addEventListener('click', () => showView('withdraw-view'));
+                document.querySelector('#diamond-withdraw-view .card:last-child').appendChild(cashWithdrawBtn);
+
+                // Withdraw amount input validation
+                withdrawAmountInput.addEventListener('input', function() {
+                    const balanceInTaka = (state.balanceInCents / 100).toFixed(2);
+                    const withdrawAmount = parseFloat(this.value);
+                    
+                    if (withdrawAmount > parseFloat(balanceInTaka)) {
+                        this.value = balanceInTaka;
+                    }
+                });
+
+                diamondWithdrawAmountInput.addEventListener('input', function() {
+                    const withdrawAmount = parseInt(this.value);
+                    
+                    if (withdrawAmount > state.diamonds) {
+                        this.value = state.diamonds;
+                    }
+                });
+
+                referralLinkDisplay.addEventListener('click', () => {
+                    if(navigator.clipboard && referralLinkDisplay.textContent.startsWith('https://')) {
+                        navigator.clipboard.writeText(referralLinkDisplay.textContent)
+                            .then(() => showStatus('Referral link copied!', 'success'))
+                            .catch(() => showStatus('Could not copy link.', 'error'));
+                    }
+                });
+            }
+
+            // Start the loading animation
+            startLoadingAnimation();
+        });
+    </script>
+</body>
+</html>
